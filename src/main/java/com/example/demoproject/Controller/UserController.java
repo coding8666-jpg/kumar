@@ -1,22 +1,21 @@
 package com.example.demoproject.Controller;
 
-import com.example.demoproject.Model.UserDTO;
-import com.example.demoproject.Services.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.*;
+import java.nio.file.StandardCopyOption;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.example.demoproject.Model.UserDTO;
+import com.example.demoproject.Services.UserService;
 
 @Controller
 @RequestMapping("/User")
@@ -66,6 +65,8 @@ this.userService.insert(userDTO);
             }
         }
 
+public void init(){
 
+}
 
 }
