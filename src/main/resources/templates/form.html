@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Rows with Profile Upload</title>
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        .action-btn {
+            font-size: 18px;
+            padding: 5px 10px;
+            border: none;
+            cursor: pointer;
+        }
+        .add-btn {
+            background-color: green;
+            color: white;
+        }
+        .remove-btn {
+            background-color: red;
+            color: white;
+        }
+        .submit-btn {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: blue;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Dynamic Rows with Profile Upload</h2>
+
+<form id="profileForm" action="/User/insert" method="post" enctype="multipart/form-data">
+    <table id="profileTable">
+        <thead>
+        <tr>
+            <th>Profile Upload</th>
+            <th>Name</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td><input type="file" accept="image/*" name="profile"></td>
+            <td><input type="text" placeholder="Enter Name" name="name"></td>
+            <td>
+                <button type="button" class="action-btn add-btn" onclick="addRow()">+</button>
+                <button type="button" class="action-btn remove-btn" onclick="removeRow(this)">-</button>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <button type="submit" class="submit-btn">Submit</button>
+</form>
+
+<script>
+    function addRow() {
+        let table = document.getElementById("profileTable").getElementsByTagName('tbody')[0];
+        let newRow = table.insertRow();
+
+        // Profile Upload Column
+        let profileCell = newRow.insertCell(0);
+        let profileInput = document.createElement("input");
+        profileInput.type = "file";
+        profileInput.accept = "image/*";
+        profileInput.name = "profile"; // Correct name
+        profileCell.appendChild(profileInput);
+
+        // Name Column
+        let nameCell = newRow.insertCell(1);
+        let nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.placeholder = "Enter Name";
+        nameInput.name = "name"; // Correct name
+        nameCell.appendChild(nameInput);
+
+        // Action Column
+        let actionCell = newRow.insertCell(2);
+        let addButton = document.createElement("button");
+        addButton.innerText = "+";
+        addButton.type = "button";
+        addButton.classList.add("action-btn", "add-btn");
+        addButton.onclick = addRow;
+
+        let removeButton = document.createElement("button");
+        removeButton.innerText = "-";
+        removeButton.type = "button";
+        removeButton.classList.add("action-btn", "remove-btn");
+        removeButton.onclick = function () { removeRow(this); };
+
+        actionCell.appendChild(addButton);
+        actionCell.appendChild(removeButton);
+    }
+
+    function removeRow(button) {
+        let row = button.parentNode.parentNode;
+        let table = document.getElementById("profileTable").getElementsByTagName('tbody')[0];
+        if (table.rows.length > 1) {
+            row.remove();
+        } else {
+            alert("At least one row must remain.");
+        }
+    }
+
+    document.getElementById("profileForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        let formData = new FormData();
+        let names = document.getElementsByName("name");
+        let profiles = document.getElementsByName("profile");
+
+        let valid = false;
+
+        for (let i = 0; i < names.length; i++) {
+            if (names[i].value.trim() !== "" || profiles[i].files.length > 0) {
+                formData.append("name", names[i].value);
+                if (profiles[i].files.length > 0) {
+                    formData.append("profile", profiles[i].files[0]);
+                }
+                valid = true;
+            }
+        }
+
+        if (!valid) {
+            alert("Please enter at least one name or upload a profile image.");
+            return;
+        }
+
+        // 🚀 Submit form data to backend
+        fetch("/User/insert", {  // ✅ Corrected API endpoint
+            method: "POST",
+            body: formData
+        })
+        .then(response => response.text())  // ✅ Expecting plain text response
+        .then(data => {
+            console.log("Success:", data);
+            alert("Form submitted successfully!");
+            document.getElementById("profileForm").reset();
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            alert("Error submitting form. Please try again.");
+        });
+    });
+</script>
+
+</body>
+</html>
